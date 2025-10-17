@@ -1,27 +1,32 @@
 package com.example.utkast_oppg2.data
 
-import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import android.content.Context
 
-@Database(entities = [Person::class], version = 1, exportSchema = false)
+@Database(
+    entities = [Friend::class],
+    version = 1,
+    exportSchema = false
+)
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun personDao(): PersonDao
+    abstract fun friendDao(): FriendDao
 
     companion object {
         @Volatile
-        private var INSTANCE: AppDatabase? = null
+        private var Instance: AppDatabase? = null
 
         fun getDatabase(context: Context): AppDatabase {
-            return INSTANCE ?: synchronized(this) {
-                val instance = Room.databaseBuilder(
-                    context.applicationContext,
+            return Instance ?: synchronized(this) {
+                Room.databaseBuilder(
+                    context,
                     AppDatabase::class.java,
-                    "person_database"
-                ).build()
-                INSTANCE = instance
-                instance
+                    "friend_database"
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
+                    .also { Instance = it }
             }
         }
     }

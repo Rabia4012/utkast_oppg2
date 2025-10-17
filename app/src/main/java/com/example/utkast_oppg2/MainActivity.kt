@@ -1,65 +1,59 @@
 package com.example.utkast_oppg2
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import androidx.room.Room
-import com.example.utkast_oppg2.data.AppDatabase
+import androidx.core.content.ContextCompat
+import androidx.navigation.compose.rememberNavController
+import com.example.utkast_oppg2.ui.navigation.AppNavigation
 import com.example.utkast_oppg2.ui.theme.Utkast_oppg2Theme
 
-
-
 class MainActivity : ComponentActivity() {
+    private val requestPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        if (isGranted) {
+            // SMS permission granted
+        } else {
+            // SMS permission denied
+        }
+    }
+
+    private fun checkSmsPermission() {
+        when {
+            ContextCompat.checkSelfPermission(
+                this,
+                Manifest.permission.SEND_SMS
+            ) == PackageManager.PERMISSION_GRANTED -> {
+                // Permission already granted
+            }
+            else -> {
+                requestPermissionLauncher.launch(Manifest.permission.SEND_SMS)
+            }
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Initialiser database
-        val database = Room.databaseBuilder(
-            applicationContext,
-            AppDatabase::class.java,
-            "person_database"
-        ).build()
+        // Check SMS permission
+        checkSmsPermission()
 
         setContent {
-            YourAppTheme {
-                val navController = rememberNavController()
-
-                Scaffold(
-                    bottomBar = {
-                        BottomNavigation {
-                            val currentRoute = navController.currentDestination?.route
-
-                            BottomNavigationItem(
-                                icon = { Icon(Icons.Default.List, "Liste") },
-                                label = { Text("Personer") },
-                                selected = currentRoute == "list",
-                                onClick = { navController.navigate("list") }
-                            )
-
-                            BottomNavigationItem(
-                                icon = { Icon(Icons.Default.Settings, "Innstillinger") },
-                                label = { Text("Innstillinger") },
-                                selected = currentRoute == "preferences",
-                                onClick = { navController.navigate("preferences") }
-                            )
-                        }
-                    }
-                ) { padding ->
-                    NavHost(
-                        navController = navController,
-                        startDestination = "list",
-                        modifier = Modifier.padding(padding)
-                    ) {
-                        // ... samme navigasjonsgraf som tidligere
-                    }
+            Utkast_oppg2Theme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = MaterialTheme.colorScheme.background
+                ) {
+                    val navController = rememberNavController()
+                    AppNavigation(navController = navController)
                 }
             }
         }
