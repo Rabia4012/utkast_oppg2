@@ -13,7 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.rememberNavController
 import com.example.utkast_oppg2.ui.navigation.AppNavigation
-import com.example.utkast_oppg2.ui.theme.Utkast_oppg2Theme
+import com.example.utkast_oppg2.ui.theme.UtkastOppg2Theme
 
 class MainActivity : ComponentActivity() {
     private val requestPermissionLauncher = registerForActivityResult(
@@ -47,7 +47,7 @@ class MainActivity : ComponentActivity() {
         checkSmsPermission()
 
         setContent {
-            Utkast_oppg2Theme {
+            UtkastOppg2Theme {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background

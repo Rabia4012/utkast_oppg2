@@ -18,6 +18,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -25,19 +26,26 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.hilt.navigation.compose.hiltViewModel
-import com.example.utkast_oppg2.utils.DateUtils
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.utkast_oppg2.data.Friend
 import com.example.utkast_oppg2.viewmodels.FriendViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FriendDetailScreen(
-    viewModel: FriendViewModel = hiltViewModel(),
-    friendId: Long?,
+    friendId: Int?,
     onEdit: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    viewModel: FriendViewModel = viewModel()
 ) {
-    val friend by viewModel.getFriendById(friendId ?: 0).collectAsState(initial = null)
+    // Last vennen basert på ID
+    LaunchedEffect(friendId) {
+        if (friendId != null) {
+            viewModel.loadFriend(friendId)
+        }
+    }
+
+    val currentFriend by viewModel.currentFriend.collectAsState()
     var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
@@ -66,7 +74,7 @@ fun FriendDetailScreen(
                 .padding(innerPadding)
                 .padding(16.dp)
         ) {
-            friend?.let { currentFriend ->
+            currentFriend?.let { friend ->
                 Card(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -76,23 +84,17 @@ fun FriendDetailScreen(
                         modifier = Modifier.padding(16.dp)
                     ) {
                         Text(
-                            text = "Navn: ${currentFriend.name}",
+                            text = "Navn: ${friend.name}",
                             modifier = Modifier.padding(4.dp)
                         )
                         Text(
-                            text = "Telefon: ${currentFriend.phone}",
+                            text = "Telefon: ${friend.phone}",
                             modifier = Modifier.padding(4.dp)
                         )
                         Text(
-                            text = "Fødselsdag: ${DateUtils.formatDateForDisplay(currentFriend.birthDate)}",
+                            text = "Fødselsdag: ${friend.birthday}",
                             modifier = Modifier.padding(4.dp)
                         )
-                        if (currentFriend.email.isNotBlank()) {
-                            Text(
-                                text = "E-post: ${currentFriend.email}",
-                                modifier = Modifier.padding(4.dp)
-                            )
-                        }
                     }
                 }
             } ?: run {
@@ -104,11 +106,11 @@ fun FriendDetailScreen(
             AlertDialog(
                 onDismissRequest = { showDeleteDialog = false },
                 title = { Text("Slett venn") },
-                text = { Text("Er du sikker på at du vil slette denne venneen?") },
+                text = { Text("Er du sikker på at du vil slette denne vennen?") },
                 confirmButton = {
                     Button(
                         onClick = {
-                            friend?.let { viewModel.deleteFriend(it) }
+                            currentFriend?.let { viewModel.deleteFriend(it) }
                             showDeleteDialog = false
                             onBack()
                         }

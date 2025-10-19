@@ -2,15 +2,15 @@ package com.example.utkast_oppg2.application
 
 import android.app.Application
 import android.content.Context
-import androidx.compose.ui.unit.Constraints
 import androidx.work.Constraints
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import java.util.concurrent.TimeUnit
+import com.example.utkast_oppg2.work.BirthdayWorker
 
-class utkast_oppg2 : Application() {
+class UtkastOppg2 : Application() {
 
     companion object {
         private const val WORK_TAG = "birthday_check"
@@ -21,7 +21,7 @@ class utkast_oppg2 : Application() {
             .setRequiredNetworkType(NetworkType.CONNECTED)
             .build()
 
-        val workRequest = PeriodicWorkRequestBuilder<`BirthdayWorker.kt`>(
+        val workRequest = PeriodicWorkRequestBuilder<BirthdayWorker>(
             24, TimeUnit.HOURS
         ).setConstraints(constraints)
             .build()

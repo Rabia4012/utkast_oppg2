@@ -19,6 +19,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavHostController
+import com.example.utkast_oppg2.data.AppPreferences
 import com.example.utkast_oppg2.ui.components.PreferenceItem
 import com.example.utkast_oppg2.viewmodels.PreferencesViewModel
 
@@ -37,8 +39,16 @@ fun PreferencesScreen(
     navController: NavHostController,
     viewModel: PreferencesViewModel = viewModel()
 ) {
-    val preferences by viewModel.appPreferences.collectAsState()
-    var smsMessage by remember { mutableStateOf(preferences.defaultSmsMessage) }
+    val preferences by viewModel.appPreferences.collectAsState(
+        initial = AppPreferences() // Legg til initial verdi her
+    )
+
+    var smsMessage by remember { mutableStateOf("") }
+
+    // Oppdater SMS-melding når preferences lastes
+    LaunchedEffect(preferences.defaultSmsMessage) {
+        smsMessage = preferences.defaultSmsMessage
+    }
 
     Scaffold(
         topBar = {
